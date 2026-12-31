@@ -1,0 +1,1210 @@
+SQL ASSIGNMENT DAY-1
+
+RETAIL SALES AND ORDER MANAGEMENT SYSTEM
+
+======================================================================
+TASK 1 - DATABASE CREATION AND ARCHITECTURE
+======================================================================
+
+QUESTION 1. Create a database named RetailManagementDB.
+
+CREATE DATABASE IF NOT EXISTS RetailManagementDB;
+USE RetailManagementDB;
+
+
+QUESTION 2. Create all six tables listed in the database architecture.
+
+CREATE TABLE Customers (
+    customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    city VARCHAR(50),
+    registration_date DATE NOT NULL
+);
+
+CREATE TABLE Products (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_name VARCHAR(100) NOT NULL,
+    category VARCHAR(50),
+    price DECIMAL(10,2) NOT NULL,
+    stock INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Employees (
+    employee_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    department VARCHAR(50),
+    salary DECIMAL(10,2) NOT NULL
+);
+
+CREATE TABLE Orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    order_date DATE NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+    CONSTRAINT fk_orders_customers
+        FOREIGN KEY (customer_id) REFERENCES Customers(customer_id)
+);
+
+CREATE TABLE Order_Items (
+    item_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    unit_price DECIMAL(10,2) NOT NULL,
+    CONSTRAINT fk_items_orders
+        FOREIGN KEY (order_id) REFERENCES Orders(order_id),
+    CONSTRAINT fk_items_products
+        FOREIGN KEY (product_id) REFERENCES Products(product_id)
+);
+
+CREATE TABLE Payments (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    payment_date DATE NOT NULL,
+    CONSTRAINT fk_payments_orders
+        FOREIGN KEY (order_id) REFERENCES Orders(order_id)
+);
+
+
+QUESTION 3. Define appropriate primary keys and foreign keys.
+
+-- The PRIMARY KEY and FOREIGN KEY definitions are included in the CREATE TABLE
+-- statements in Question 2. The following statements can be used to inspect them.
+SHOW KEYS FROM Customers WHERE Key_name = 'PRIMARY';
+SHOW KEYS FROM Orders WHERE Key_name = 'PRIMARY';
+SHOW CREATE TABLE Orders;
+SHOW CREATE TABLE Order_Items;
+SHOW CREATE TABLE Payments;
+
+
+QUESTION 4. Apply NOT NULL, UNIQUE, CHECK, and DEFAULT constraints wherever appropriate.
+
+-- Apply CHECK constraints to the existing tables.
+ALTER TABLE Products
+ADD CONSTRAINT chk_products_price CHECK (price >= 0),
+ADD CONSTRAINT chk_products_stock CHECK (stock >= 0);
+
+ALTER TABLE Employees
+ADD CONSTRAINT chk_employees_salary CHECK (salary >= 0);
+
+ALTER TABLE Order_Items
+ADD CONSTRAINT chk_items_quantity CHECK (quantity > 0),
+ADD CONSTRAINT chk_items_unit_price CHECK (unit_price >= 0);
+
+ALTER TABLE Payments
+ADD CONSTRAINT chk_payments_amount CHECK (amount > 0);
+
+-- NOT NULL, UNIQUE and DEFAULT constraints are already defined in Question 2.
+-- Inspect table definitions:
+SHOW CREATE TABLE Customers;
+SHOW CREATE TABLE Products;
+SHOW CREATE TABLE Employees;
+
+
+======================================================================
+TASK 2 - DDL AND DML OPERATIONS
+======================================================================
+
+QUESTION 5. Insert at least 10 customers, 8 products, 5 employees,
+10 orders, 15 order items, and 10 payments.
+
+-- 10 CUSTOMERS
+INSERT INTO Customers
+(customer_id, name, email, city, registration_date) VALUES
+(1, 'Arun', 'arun@gmail.com', 'Chennai', '2025-01-10'),
+(2, 'Priya', 'priya@gmail.com', 'Madurai', '2025-02-15'),
+(3, 'Kumar', 'kumar@gmail.com', 'Tirunelveli', '2025-03-20'),
+(4, 'Anitha', 'anitha@gmail.com', 'Chennai', '2025-04-05'),
+(5, 'Ravi', 'ravi@gmail.com', 'Coimbatore', '2025-05-12'),
+(6, 'Divya', 'divya@gmail.com', 'Trichy', '2025-06-18'),
+(7, 'Manoj', 'manoj@gmail.com', 'Madurai', '2025-07-22'),
+(8, 'Meena', 'meena@gmail.com', 'Chennai', '2025-08-09'),
+(9, 'Sanjay', 'sanjay@gmail.com', 'Salem', '2025-09-14'),
+(10, 'Lakshmi', 'lakshmi@gmail.com', 'Coimbatore', '2025-10-25');
+
+-- 9 PRODUCTS (the assignment requires at least 8; product 109 is intentionally
+-- not ordered, so Question 29 can identify a product never ordered)
+INSERT INTO Products
+(product_id, product_name, category, price, stock) VALUES
+(101, 'Laptop', 'Electronics', 55000.00, 20),
+(102, 'Mouse', 'Electronics', 750.00, 100),
+(103, 'Keyboard', 'Electronics', 1500.00, 60),
+(104, 'Office Chair', 'Furniture', 6500.00, 15),
+(105, 'Desk', 'Furniture', 9000.00, 10),
+(106, 'Notebook', 'Stationery', 120.00, 200),
+(107, 'Pen Pack', 'Stationery', 250.00, 150),
+(108, 'Headphones', 'Electronics', 2500.00, 35),
+(109, 'Webcam', 'Electronics', 3200.00, 12);
+
+-- 5 EMPLOYEES
+INSERT INTO Employees
+(employee_id, name, department, salary) VALUES
+(201, 'Vijay', 'Sales', 30000.00),
+(202, 'Nila', 'Sales', 42000.00),
+(203, 'Rahul', 'Accounts', 35000.00),
+(204, 'Sara', 'IT', 60000.00),
+(205, 'John', 'IT', 75000.00);
+
+-- 10 ORDERS
+-- Customer 1 has orders in September, October and November for Question 65.
+INSERT INTO Orders
+(order_id, customer_id, order_date, status) VALUES
+(1001, 1, '2026-09-05', 'Completed'),
+(1002, 2, '2026-09-18', 'Completed'),
+(1003, 3, '2026-10-03', 'Completed'),
+(1004, 1, '2026-10-15', 'Completed'),
+(1005, 4, '2026-10-22', 'Pending'),
+(1006, 5, '2026-11-07', 'Completed'),
+(1007, 2, '2026-11-19', 'Completed'),
+(1008, 6, '2026-12-02', 'Completed'),
+(1009, 7, '2026-12-12', 'Cancelled'),
+(1010, 1, '2026-11-25', 'Completed');
+
+-- 15 ORDER ITEMS
+INSERT INTO Order_Items
+(item_id, order_id, product_id, quantity, unit_price) VALUES
+(1, 1001, 101, 1, 55000.00),
+(2, 1001, 102, 2, 750.00),
+(3, 1002, 104, 1, 6500.00),
+(4, 1002, 106, 10, 120.00),
+(5, 1003, 105, 1, 9000.00),
+(6, 1003, 103, 2, 1500.00),
+(7, 1004, 101, 1, 55000.00),
+(8, 1004, 108, 2, 2500.00),
+(9, 1005, 107, 5, 250.00),
+(10, 1006, 104, 2, 6500.00),
+(11, 1007, 102, 3, 750.00),
+(12, 1007, 103, 1, 1500.00),
+(13, 1008, 108, 1, 2500.00),
+(14, 1009, 106, 20, 120.00),
+(15, 1010, 101, 1, 55000.00);
+
+-- 10 PAYMENTS
+INSERT INTO Payments
+(payment_id, order_id, amount, payment_date) VALUES
+(501, 1001, 56500.00, '2026-09-05'),
+(502, 1002, 7700.00, '2026-09-18'),
+(503, 1003, 12000.00, '2026-10-03'),
+(504, 1004, 60000.00, '2026-10-15'),
+(505, 1005, 1250.00, '2026-10-22'),
+(506, 1006, 13000.00, '2026-11-07'),
+(507, 1007, 3750.00, '2026-11-19'),
+(508, 1008, 2500.00, '2026-12-02'),
+(509, 1009, 2400.00, '2026-12-12'),
+(510, 1010, 55000.00, '2026-11-25');
+
+
+QUESTION 6. Add a new column named phone_number to the Customers table using ALTER TABLE.
+
+ALTER TABLE Customers
+ADD COLUMN phone_number VARCHAR(15);
+
+
+QUESTION 7. Modify the data type of an existing column.
+
+ALTER TABLE Customers
+MODIFY COLUMN city VARCHAR(100);
+
+
+QUESTION 8. Rename one column using an appropriate ALTER TABLE statement.
+
+ALTER TABLE Products
+RENAME COLUMN product_name TO name_of_product;
+
+-- Rename it back so later questions can use product_name.
+ALTER TABLE Products
+RENAME COLUMN name_of_product TO product_name;
+
+
+QUESTION 9. Increase the price of products in a selected category by 10%.
+
+UPDATE Products
+SET price = price * 1.10
+WHERE category = 'Stationery';
+
+
+QUESTION 10. Delete cancelled orders while handling dependent records and referential integrity appropriately.
+
+-- Delete child records first because foreign keys reference Orders.
+DELETE FROM Payments
+WHERE order_id IN (SELECT order_id FROM Orders WHERE status = 'Cancelled');
+
+DELETE FROM Order_Items
+WHERE order_id IN (SELECT order_id FROM Orders WHERE status = 'Cancelled');
+
+DELETE FROM Orders
+WHERE status = 'Cancelled';
+
+-- Run Question 10 only after completing questions that need the original
+-- cancelled order and its related records.
+
+
+QUESTION 11. Demonstrate INSERT, UPDATE, and DELETE operations.
+
+-- INSERT example
+INSERT INTO Customers
+(name, email, city, registration_date, phone_number)
+VALUES
+('Test Customer', 'testcustomer@gmail.com', 'Chennai', '2026-12-25', '9876543210');
+
+-- UPDATE example
+UPDATE Customers
+SET city = 'Madurai'
+WHERE email = 'testcustomer@gmail.com';
+
+-- DELETE example
+DELETE FROM Customers
+WHERE email = 'testcustomer@gmail.com';
+
+
+======================================================================
+TASK 3 - SELECT, AGGREGATE, STRING, AND DATE FUNCTIONS
+======================================================================
+
+QUESTION 12. Display customers who are from Chennai.
+
+SELECT *
+FROM Customers
+WHERE city = 'Chennai';
+
+
+QUESTION 13. Retrieve products whose price is between Rs.500 and Rs.5,000.
+
+SELECT *
+FROM Products
+WHERE price BETWEEN 500 AND 5000;
+
+
+QUESTION 14. Display the total number of customers in each city.
+
+SELECT city, COUNT(*) AS total_customers
+FROM Customers
+GROUP BY city;
+
+
+QUESTION 15. Calculate the average, minimum, and maximum product price.
+
+SELECT
+    AVG(price) AS average_price,
+    MIN(price) AS minimum_price,
+    MAX(price) AS maximum_price
+FROM Products;
+
+
+QUESTION 16. Calculate the total revenue generated from orders.
+
+SELECT SUM(quantity * unit_price) AS total_revenue
+FROM Order_Items;
+
+
+QUESTION 17. Display customer names in uppercase.
+
+SELECT UPPER(name) AS customer_name_uppercase
+FROM Customers;
+
+
+QUESTION 18. Extract the year and month from order dates.
+
+SELECT
+    order_id,
+    order_date,
+    YEAR(order_date) AS order_year,
+    MONTH(order_date) AS order_month
+FROM Orders;
+
+
+QUESTION 19. Display the number of days since each customer's registration.
+
+SELECT
+    customer_id,
+    name,
+    registration_date,
+    DATEDIFF(CURDATE(), registration_date) AS days_since_registration
+FROM Customers;
+
+
+QUESTION 20. Find customers whose names contain the letter 'a'.
+
+SELECT *
+FROM Customers
+WHERE name LIKE '%a%';
+
+
+QUESTION 21. Display the total number of orders placed each month.
+
+SELECT
+    YEAR(order_date) AS order_year,
+    MONTH(order_date) AS order_month,
+    COUNT(*) AS total_orders
+FROM Orders
+GROUP BY YEAR(order_date), MONTH(order_date)
+ORDER BY order_year, order_month;
+
+
+======================================================================
+TASK 4 - JOINS AND SUBQUERIES
+======================================================================
+
+QUESTION 22. Display customer names with their order details using INNER JOIN.
+
+SELECT
+    c.customer_id,
+    c.name,
+    o.order_id,
+    o.order_date,
+    o.status
+FROM Customers c
+INNER JOIN Orders o
+    ON c.customer_id = o.customer_id;
+
+
+QUESTION 23. Display all customers, including those who have not placed orders,
+using LEFT JOIN.
+
+SELECT
+    c.customer_id,
+    c.name,
+    o.order_id,
+    o.order_date,
+    o.status
+FROM Customers c
+LEFT JOIN Orders o
+    ON c.customer_id = o.customer_id;
+
+
+QUESTION 24. Display product names and their corresponding order quantities.
+
+SELECT
+    p.product_name,
+    oi.order_id,
+    oi.quantity
+FROM Products p
+INNER JOIN Order_Items oi
+    ON p.product_id = oi.product_id;
+
+
+QUESTION 25. Find customers who have never placed an order.
+
+SELECT
+    c.customer_id,
+    c.name
+FROM Customers c
+LEFT JOIN Orders o
+    ON c.customer_id = o.customer_id
+WHERE o.order_id IS NULL;
+
+
+QUESTION 26. Find products priced above the average product price using a subquery.
+
+SELECT *
+FROM Products
+WHERE price > (SELECT AVG(price) FROM Products);
+
+
+QUESTION 27. Find customers who have placed more orders than the average customer.
+
+SELECT
+    c.customer_id,
+    c.name,
+    COUNT(o.order_id) AS order_count
+FROM Customers c
+INNER JOIN Orders o
+    ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.name
+HAVING COUNT(o.order_id) >
+(
+    SELECT AVG(customer_order_count)
+    FROM
+    (
+        SELECT COUNT(o2.order_id) AS customer_order_count
+        FROM Customers c2
+        LEFT JOIN Orders o2
+            ON c2.customer_id = o2.customer_id
+        GROUP BY c2.customer_id
+    ) AS order_counts
+);
+
+
+QUESTION 28. Display customer names and their total purchase amount.
+
+SELECT
+    c.customer_id,
+    c.name,
+    COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS total_purchase_amount
+FROM Customers c
+LEFT JOIN Orders o
+    ON c.customer_id = o.customer_id
+LEFT JOIN Order_Items oi
+    ON o.order_id = oi.order_id
+GROUP BY c.customer_id, c.name;
+
+
+QUESTION 29. Identify products that have never been ordered.
+
+SELECT
+    p.product_id,
+    p.product_name
+FROM Products p
+LEFT JOIN Order_Items oi
+    ON p.product_id = oi.product_id
+WHERE oi.item_id IS NULL;
+
+
+======================================================================
+TASK 5 - COMMON TABLE EXPRESSIONS (CTEs)
+======================================================================
+
+QUESTION 30. Find customers whose total purchases exceed Rs.20,000 using a CTE.
+
+WITH CustomerPurchases AS (
+    SELECT
+        c.customer_id,
+        c.name,
+        SUM(oi.quantity * oi.unit_price) AS total_purchase
+    FROM Customers c
+    INNER JOIN Orders o
+        ON c.customer_id = o.customer_id
+    INNER JOIN Order_Items oi
+        ON o.order_id = oi.order_id
+    GROUP BY c.customer_id, c.name
+)
+SELECT *
+FROM CustomerPurchases
+WHERE total_purchase > 20000;
+
+
+QUESTION 31. Identify the top five customers based on total sales.
+
+WITH CustomerSales AS (
+    SELECT
+        c.customer_id,
+        c.name,
+        COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS total_sales
+    FROM Customers c
+    LEFT JOIN Orders o
+        ON c.customer_id = o.customer_id
+    LEFT JOIN Order_Items oi
+        ON o.order_id = oi.order_id
+    GROUP BY c.customer_id, c.name
+)
+SELECT *
+FROM CustomerSales
+ORDER BY total_sales DESC
+LIMIT 5;
+
+
+QUESTION 32. Calculate monthly revenue using a CTE.
+
+WITH MonthlyRevenue AS (
+    SELECT
+        YEAR(o.order_date) AS order_year,
+        MONTH(o.order_date) AS order_month,
+        SUM(oi.quantity * oi.unit_price) AS revenue
+    FROM Orders o
+    INNER JOIN Order_Items oi
+        ON o.order_id = oi.order_id
+    GROUP BY YEAR(o.order_date), MONTH(o.order_date)
+)
+SELECT *
+FROM MonthlyRevenue
+ORDER BY order_year, order_month;
+
+
+QUESTION 33. Find products whose sales quantity is greater than the average sales quantity.
+
+WITH ProductSales AS (
+    SELECT
+        p.product_id,
+        p.product_name,
+        COALESCE(SUM(oi.quantity), 0) AS total_quantity_sold
+    FROM Products p
+    LEFT JOIN Order_Items oi
+        ON p.product_id = oi.product_id
+    GROUP BY p.product_id, p.product_name
+)
+SELECT *
+FROM ProductSales
+WHERE total_quantity_sold >
+(
+    SELECT AVG(total_quantity_sold)
+    FROM ProductSales
+);
+
+
+QUESTION 34. Use multiple CTEs to calculate customer-wise order count and total revenue.
+
+WITH CustomerOrderCount AS (
+    SELECT
+        customer_id,
+        COUNT(*) AS total_orders
+    FROM Orders
+    GROUP BY customer_id
+),
+CustomerRevenue AS (
+    SELECT
+        o.customer_id,
+        SUM(oi.quantity * oi.unit_price) AS total_revenue
+    FROM Orders o
+    INNER JOIN Order_Items oi
+        ON o.order_id = oi.order_id
+    GROUP BY o.customer_id
+)
+SELECT
+    c.customer_id,
+    c.name,
+    COALESCE(oc.total_orders, 0) AS total_orders,
+    COALESCE(cr.total_revenue, 0) AS total_revenue
+FROM Customers c
+LEFT JOIN CustomerOrderCount oc
+    ON c.customer_id = oc.customer_id
+LEFT JOIN CustomerRevenue cr
+    ON c.customer_id = cr.customer_id;
+
+
+======================================================================
+TASK 6 - WINDOW FUNCTIONS AND OVER() CLAUSE
+======================================================================
+
+QUESTION 35. Display each employee's salary along with the average salary
+of their department.
+
+SELECT
+    employee_id,
+    name,
+    department,
+    salary,
+    AVG(salary) OVER (PARTITION BY department) AS department_average_salary
+FROM Employees;
+
+
+QUESTION 36. Rank products based on their price using RANK().
+
+SELECT
+    product_id,
+    product_name,
+    price,
+    RANK() OVER (ORDER BY price DESC) AS price_rank
+FROM Products;
+
+
+QUESTION 37. Use DENSE_RANK() to rank employees based on salary.
+
+SELECT
+    employee_id,
+    name,
+    salary,
+    DENSE_RANK() OVER (ORDER BY salary DESC) AS salary_rank
+FROM Employees;
+
+
+QUESTION 38. Calculate running total revenue using SUM() OVER().
+
+SELECT
+    o.order_id,
+    o.order_date,
+    SUM(oi.quantity * oi.unit_price) AS order_revenue,
+    SUM(SUM(oi.quantity * oi.unit_price)) OVER (
+        ORDER BY o.order_date, o.order_id
+    ) AS running_total_revenue
+FROM Orders o
+INNER JOIN Order_Items oi
+    ON o.order_id = oi.order_id
+GROUP BY o.order_id, o.order_date
+ORDER BY o.order_date, o.order_id;
+
+
+QUESTION 39. Use ROW_NUMBER() to identify the latest order of each customer.
+
+WITH RankedOrders AS (
+    SELECT
+        order_id,
+        customer_id,
+        order_date,
+        status,
+        ROW_NUMBER() OVER (
+            PARTITION BY customer_id
+            ORDER BY order_date DESC, order_id DESC
+        ) AS row_num
+    FROM Orders
+)
+SELECT *
+FROM RankedOrders
+WHERE row_num = 1;
+
+
+QUESTION 40. Use PARTITION BY to rank products within each category.
+
+SELECT
+    product_id,
+    product_name,
+    category,
+    price,
+    RANK() OVER (
+        PARTITION BY category
+        ORDER BY price DESC
+    ) AS category_price_rank
+FROM Products;
+
+
+QUESTION 41. Compare each month's revenue with the previous month using LAG().
+
+WITH MonthlyRevenue AS (
+    SELECT
+        DATE_FORMAT(o.order_date, '%Y-%m-01') AS revenue_month,
+        SUM(oi.quantity * oi.unit_price) AS revenue
+    FROM Orders o
+    INNER JOIN Order_Items oi
+        ON o.order_id = oi.order_id
+    GROUP BY DATE_FORMAT(o.order_date, '%Y-%m-01')
+),
+RevenueWithPrevious AS (
+    SELECT
+        revenue_month,
+        revenue,
+        LAG(revenue) OVER (ORDER BY revenue_month) AS previous_month_revenue
+    FROM MonthlyRevenue
+)
+SELECT
+    revenue_month,
+    revenue,
+    previous_month_revenue,
+    revenue - previous_month_revenue AS revenue_difference
+FROM RevenueWithPrevious
+ORDER BY revenue_month;
+
+
+======================================================================
+TASK 7 - VIEWS
+======================================================================
+
+QUESTION 42. Create a view named Customer_Order_Summary containing customer name,
+order count, and total purchase amount.
+
+CREATE OR REPLACE VIEW Customer_Order_Summary AS
+SELECT
+    c.customer_id,
+    c.name AS customer_name,
+    COUNT(DISTINCT o.order_id) AS order_count,
+    COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS total_purchase_amount
+FROM Customers c
+LEFT JOIN Orders o
+    ON c.customer_id = o.customer_id
+LEFT JOIN Order_Items oi
+    ON o.order_id = oi.order_id
+GROUP BY c.customer_id, c.name;
+
+
+QUESTION 43. Create a view named Product_Stock_Status showing product stock levels.
+
+CREATE OR REPLACE VIEW Product_Stock_Status AS
+SELECT
+    product_id,
+    product_name,
+    category,
+    stock,
+    CASE
+        WHEN stock = 0 THEN 'Out of Stock'
+        WHEN stock <= 10 THEN 'Low Stock'
+        ELSE 'Available'
+    END AS stock_status
+FROM Products;
+
+
+QUESTION 44. Create a view for monthly revenue.
+
+CREATE OR REPLACE VIEW Monthly_Revenue AS
+SELECT
+    YEAR(o.order_date) AS order_year,
+    MONTH(o.order_date) AS order_month,
+    SUM(oi.quantity * oi.unit_price) AS total_revenue
+FROM Orders o
+INNER JOIN Order_Items oi
+    ON o.order_id = oi.order_id
+GROUP BY YEAR(o.order_date), MONTH(o.order_date);
+
+
+QUESTION 45. Retrieve and analyse data from the created views.
+
+SELECT * FROM Customer_Order_Summary;
+SELECT * FROM Product_Stock_Status;
+SELECT * FROM Monthly_Revenue;
+
+
+======================================================================
+TASK 8 - STORED PROCEDURES
+======================================================================
+
+QUESTION 46. Create GetCustomerOrders(customer_id) to retrieve all orders
+belonging to a customer.
+
+DELIMITER //
+
+CREATE PROCEDURE GetCustomerOrders(IN p_customer_id INT)
+BEGIN
+    SELECT
+        order_id,
+        customer_id,
+        order_date,
+        status
+    FROM Orders
+    WHERE customer_id = p_customer_id
+    ORDER BY order_date;
+END //
+
+DELIMITER ;
+
+
+QUESTION 47. Create UpdateProductPrice(product_id, percentage) to increase
+or decrease a product price.
+
+DELIMITER //
+
+CREATE PROCEDURE UpdateProductPrice(
+    IN p_product_id INT,
+    IN p_percentage DECIMAL(6,2)
+)
+BEGIN
+    IF p_percentage <= -100 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Percentage must be greater than -100';
+    ELSE
+        UPDATE Products
+        SET price = price * (1 + p_percentage / 100)
+        WHERE product_id = p_product_id;
+    END IF;
+END //
+
+DELIMITER ;
+
+
+QUESTION 48. Create RegisterNewOrder(customer_id, product_id, quantity) to insert
+an order and its order item while updating stock.
+
+-- Stock is reduced by the Order_Items trigger created in Question 51.
+-- The procedure inserts the order and order item; do not reduce stock a second time.
+
+DELIMITER //
+
+CREATE PROCEDURE RegisterNewOrder(
+    IN p_customer_id INT,
+    IN p_product_id INT,
+    IN p_quantity INT
+)
+BEGIN
+    DECLARE v_order_id INT;
+    DECLARE v_price DECIMAL(10,2);
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    IF p_quantity <= 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Quantity must be greater than zero';
+    END IF;
+
+    START TRANSACTION;
+
+    SELECT price INTO v_price
+    FROM Products
+    WHERE product_id = p_product_id
+    FOR UPDATE;
+
+    IF v_price IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Product does not exist';
+    END IF;
+
+    INSERT INTO Orders (customer_id, order_date, status)
+    VALUES (p_customer_id, CURDATE(), 'Pending');
+
+    SET v_order_id = LAST_INSERT_ID();
+
+    INSERT INTO Order_Items (order_id, product_id, quantity, unit_price)
+    VALUES (v_order_id, p_product_id, p_quantity, v_price);
+
+    COMMIT;
+END //
+
+DELIMITER ;
+
+
+QUESTION 49. Execute each procedure using suitable sample inputs.
+
+CALL GetCustomerOrders(1);
+CALL UpdateProductPrice(102, 10);
+CALL RegisterNewOrder(3, 102, 2);
+
+
+QUESTION 50. Include appropriate input validation and transaction handling where required.
+
+-- The validation and transaction handling are included in the procedure
+-- definitions in Questions 47 and 48. These are example invalid inputs
+-- for testing validation. Run separately, not as part of the normal sequence:
+-- CALL UpdateProductPrice(102, -100);
+-- CALL RegisterNewOrder(3, 102, 0);
+
+
+======================================================================
+TASK 9 - TRIGGERS
+======================================================================
+
+QUESTION 51. Automatically reduce product stock when a new order item is inserted.
+
+DELIMITER //
+
+CREATE TRIGGER trg_reduce_stock
+AFTER INSERT ON Order_Items
+FOR EACH ROW
+BEGIN
+    UPDATE Products
+    SET stock = stock - NEW.quantity
+    WHERE product_id = NEW.product_id;
+END //
+
+DELIMITER ;
+
+
+QUESTION 52. Prevent product stock from becoming negative.
+
+DELIMITER //
+
+CREATE TRIGGER trg_check_stock
+BEFORE INSERT ON Order_Items
+FOR EACH ROW
+BEGIN
+    DECLARE v_stock INT;
+
+    SELECT stock INTO v_stock
+    FROM Products
+    WHERE product_id = NEW.product_id
+    FOR UPDATE;
+
+    IF v_stock IS NULL OR v_stock < NEW.quantity THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Insufficient product stock';
+    END IF;
+END //
+
+DELIMITER ;
+
+
+QUESTION 53. Automatically update an updated_at column whenever a product record changes.
+
+ALTER TABLE Products
+ADD COLUMN updated_at TIMESTAMP
+DEFAULT CURRENT_TIMESTAMP
+ON UPDATE CURRENT_TIMESTAMP;
+
+-- The ON UPDATE clause automatically updates updated_at when a product row changes.
+-- Test input:
+UPDATE Products
+SET price = price + 1
+WHERE product_id = 102;
+
+
+QUESTION 54. Create an audit table to record product price changes.
+
+CREATE TABLE Product_Price_Audit (
+    audit_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    old_price DECIMAL(10,2) NOT NULL,
+    new_price DECIMAL(10,2) NOT NULL,
+    changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES Products(product_id)
+);
+
+
+QUESTION 55. Create a trigger to store old and new product prices whenever
+a product price is updated.
+
+DELIMITER //
+
+CREATE TRIGGER trg_product_price_audit
+AFTER UPDATE ON Products
+FOR EACH ROW
+BEGIN
+    IF OLD.price <> NEW.price THEN
+        INSERT INTO Product_Price_Audit
+        (product_id, old_price, new_price, changed_at)
+        VALUES
+        (NEW.product_id, OLD.price, NEW.price, CURRENT_TIMESTAMP);
+    END IF;
+END //
+
+DELIMITER ;
+
+-- Test input for Questions 51, 52 and 55:
+-- Use an existing order and a product with enough stock.
+INSERT INTO Order_Items (order_id, product_id, quantity, unit_price)
+VALUES (1008, 102, 2, 750.00);
+
+UPDATE Products
+SET price = 800.00
+WHERE product_id = 102;
+
+
+======================================================================
+TASK 10 - INTEGRATED BUSINESS ANALYSIS
+======================================================================
+
+QUESTION 56. Identify the top five customers based on total spending.
+
+SELECT
+    c.customer_id,
+    c.name,
+    SUM(oi.quantity * oi.unit_price) AS total_spending
+FROM Customers c
+INNER JOIN Orders o
+    ON c.customer_id = o.customer_id
+INNER JOIN Order_Items oi
+    ON o.order_id = oi.order_id
+GROUP BY c.customer_id, c.name
+ORDER BY total_spending DESC
+LIMIT 5;
+
+
+QUESTION 57. Find the product category that generates the highest revenue.
+
+SELECT
+    p.category,
+    SUM(oi.quantity * oi.unit_price) AS category_revenue
+FROM Products p
+INNER JOIN Order_Items oi
+    ON p.product_id = oi.product_id
+GROUP BY p.category
+ORDER BY category_revenue DESC
+LIMIT 1;
+
+
+QUESTION 58. Identify products with low stock but high sales.
+
+SELECT
+    p.product_id,
+    p.product_name,
+    p.stock,
+    SUM(oi.quantity) AS total_quantity_sold
+FROM Products p
+INNER JOIN Order_Items oi
+    ON p.product_id = oi.product_id
+GROUP BY p.product_id, p.product_name, p.stock
+HAVING p.stock <= 20
+   AND SUM(oi.quantity) >= 3;
+
+
+QUESTION 59. Find employees who belong to departments with above-average salaries.
+
+SELECT
+    employee_id,
+    name,
+    department,
+    salary
+FROM Employees
+WHERE department IN (
+    SELECT department
+    FROM Employees
+    GROUP BY department
+    HAVING AVG(salary) > (SELECT AVG(salary) FROM Employees)
+);
+
+
+QUESTION 60. Identify customers who have not made a purchase in the last 90 days.
+
+SELECT
+    c.customer_id,
+    c.name,
+    MAX(o.order_date) AS last_order_date
+FROM Customers c
+LEFT JOIN Orders o
+    ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.name
+HAVING MAX(o.order_date) IS NULL
+    OR MAX(o.order_date) < CURDATE() - INTERVAL 90 DAY;
+
+
+QUESTION 61. Find the month with the highest revenue.
+
+SELECT
+    YEAR(o.order_date) AS order_year,
+    MONTH(o.order_date) AS order_month,
+    SUM(oi.quantity * oi.unit_price) AS monthly_revenue
+FROM Orders o
+INNER JOIN Order_Items oi
+    ON o.order_id = oi.order_id
+GROUP BY YEAR(o.order_date), MONTH(o.order_date)
+ORDER BY monthly_revenue DESC
+LIMIT 1;
+
+
+QUESTION 62. Find the second-highest revenue-generating product.
+
+WITH ProductRevenue AS (
+    SELECT
+        p.product_id,
+        p.product_name,
+        SUM(oi.quantity * oi.unit_price) AS total_revenue
+    FROM Products p
+    INNER JOIN Order_Items oi
+        ON p.product_id = oi.product_id
+    GROUP BY p.product_id, p.product_name
+),
+RankedProducts AS (
+    SELECT
+        product_id,
+        product_name,
+        total_revenue,
+        DENSE_RANK() OVER (ORDER BY total_revenue DESC) AS revenue_rank
+    FROM ProductRevenue
+)
+SELECT *
+FROM RankedProducts
+WHERE revenue_rank = 2;
+
+
+QUESTION 63. Generate a customer purchase report using joins, CTEs, and window functions.
+
+WITH CustomerTotals AS (
+    SELECT
+        c.customer_id,
+        c.name,
+        COUNT(DISTINCT o.order_id) AS order_count,
+        COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS total_purchase
+    FROM Customers c
+    LEFT JOIN Orders o
+        ON c.customer_id = o.customer_id
+    LEFT JOIN Order_Items oi
+        ON o.order_id = oi.order_id
+    GROUP BY c.customer_id, c.name
+),
+CustomerRanking AS (
+    SELECT
+        customer_id,
+        name,
+        order_count,
+        total_purchase,
+        DENSE_RANK() OVER (ORDER BY total_purchase DESC) AS spending_rank
+    FROM CustomerTotals
+)
+SELECT *
+FROM CustomerRanking
+ORDER BY spending_rank, name;
+
+
+======================================================================
+ADDITIONAL CHALLENGE QUESTIONS
+======================================================================
+
+QUESTION 64. Find the third-highest salary in each department without using LIMIT.
+
+WITH DepartmentSalaryRank AS (
+    SELECT
+        employee_id,
+        name,
+        department,
+        salary,
+        DENSE_RANK() OVER (
+            PARTITION BY department
+            ORDER BY salary DESC
+        ) AS salary_rank
+    FROM Employees
+)
+SELECT *
+FROM DepartmentSalaryRank
+WHERE salary_rank = 3;
+
+
+QUESTION 65. Find customers who placed orders in three consecutive months.
+
+WITH CustomerMonths AS (
+    SELECT DISTINCT
+        customer_id,
+        DATE_FORMAT(order_date, '%Y-%m-01') AS order_month
+    FROM Orders
+),
+ConsecutiveMonths AS (
+    SELECT
+        a.customer_id
+    FROM CustomerMonths a
+    INNER JOIN CustomerMonths b
+        ON b.customer_id = a.customer_id
+       AND b.order_month = DATE_FORMAT(
+            DATE_ADD(a.order_month, INTERVAL 1 MONTH), '%Y-%m-01'
+       )
+    INNER JOIN CustomerMonths c
+        ON c.customer_id = a.customer_id
+       AND c.order_month = DATE_FORMAT(
+            DATE_ADD(a.order_month, INTERVAL 2 MONTH), '%Y-%m-01'
+       )
+)
+SELECT DISTINCT
+    cu.customer_id,
+    cu.name
+FROM Customers cu
+INNER JOIN ConsecutiveMonths cm
+    ON cu.customer_id = cm.customer_id;
+
+
+QUESTION 66. Identify duplicate customer email addresses.
+
+SELECT
+    email,
+    COUNT(*) AS duplicate_count
+FROM Customers
+GROUP BY email
+HAVING COUNT(*) > 1;
+
+-- Note: The Customers.email column has a UNIQUE constraint, so normal inserts
+-- cannot create duplicate email addresses. This query is still the required
+-- duplicate-check query and will return no duplicate rows while the constraint
+-- is active.
+
+
+QUESTION 67. Find the highest-selling product in each category.
+
+WITH ProductQuantity AS (
+    SELECT
+        p.product_id,
+        p.product_name,
+        p.category,
+        COALESCE(SUM(oi.quantity), 0) AS total_quantity_sold
+    FROM Products p
+    LEFT JOIN Order_Items oi
+        ON p.product_id = oi.product_id
+    GROUP BY p.product_id, p.product_name, p.category
+),
+ProductRanks AS (
+    SELECT
+        product_id,
+        product_name,
+        category,
+        total_quantity_sold,
+        DENSE_RANK() OVER (
+            PARTITION BY category
+            ORDER BY total_quantity_sold DESC
+        ) AS sales_rank
+    FROM ProductQuantity
+)
+SELECT *
+FROM ProductRanks
+WHERE sales_rank = 1;
+
+
+QUESTION 68. Implement a transaction using BEGIN, COMMIT, and ROLLBACK.
+
+-- Example A: commit the stock update.
+START TRANSACTION;
+UPDATE Products
+SET stock = stock - 1
+WHERE product_id = 102 AND stock > 0;
+COMMIT;
+
+-- Example B: test rollback separately.
+START TRANSACTION;
+UPDATE Products
+SET stock = stock - 5
+WHERE product_id = 102 AND stock >= 5;
+ROLLBACK;
+
